@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathSymphony - 数学与音乐的交响</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .nav {
+            background: #f8f9fa;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .nav a {
+            text-decoration: none;
+            color: #495057;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav a:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 5px;
+            color: #6c757d;
+            font-size: 0.85em;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        select.form-control {
+            cursor: pointer;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .result-section.active {
+            display: block;
+        }
+
+        .result-section h3 {
+            margin-bottom: 15px;
+            color: #495057;
+        }
+
+        .download-btn {
+            background: #28a745 !important;
+            margin-top: 10px;
+        }
+
+        .download-btn:hover {
+            background: #218838 !important;
+        }
+
+        .info-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+        }
+
+        .info-box h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .info-box p {
+            color: #495057;
+            font-size: 0.9em;
+        }
+
+        .error-message {
+            background: #f8d7da !important;
+            border-left-color: #dc3545 !important;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        .error-message h4 {
+            color: #dc3545;
+            margin-bottom: 8px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e9ecef;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .preview-section {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        audio {
+            width: 100%;
+            max-width: 500px;
+            margin: 10px auto;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🎵 MathSymphony</h1>
+            <p>将数学常数转化为音乐旋律</p>
+        </header>
+
+        <nav class="nav">
+            <a href="#">首页</a>
+            <a href="#about">关于</a>
+            <a href="#usage">使用说明</a>
+        </nav>
+
+        <div class="content">
+            <form id="melodyForm">
+                <div class="form-group">
+                    <label for="constant">数学常数</label>
+                    <select id="constant" class="form-control" required>
+                        <option value="pi">π (pi) - 圆周率</option>
+                        <option value="e">e - 自然对数</option>
+                        <option value="sqrt2">√2 - 根号2</option>
+                        <option value="phi">Φ - 黄金分割</option>
+                        <option value="tau">τ - 圆常数(2π)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="digits">数字位数</label>
+                    <input type="number" id="digits" class="form-control" value="20" min="1" max="500" required>
+                    <small>生成旋律的长度（建议 20-100）</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="algorithm">映射算法</label>
+                    <select id="algorithm" class="form-control" required>
+                        <option value="modulo">modulo - 模运算映射</option>
+                        <option value="linear">linear - 线性映射</option>
+                        <option value="segmented">segmented - 分段映射</option>
+                        <option value="exponential">exponential - 指数映射</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="tempo">速度 (BPM)</label>
+                    <input type="number" id="tempo" class="form-control" value="120" min="40" max="240" required>
+                    <small>音乐播放速度</small>
+                </div>
+
+                <button type="submit" class="btn" id="generateBtn">
+                    生成旋律
+                </button>
+            </form>
+
+            <div class="loading-spinner" id="loadingSpinner">
+                <div class="spinner"></div>
+                <p>正在生成音乐...</p>
+            </div>
+
+            <div class="error-message" id="errorMessage">
+                <h4>⚠️ 错误</h4>
+                <p id="errorText"></p>
+            </div>
+
+            <div class="result-section" id="resultSection">
+                <h3>✨ 生成完成！</h3>
+                <p>已成功生成 <span id="digitsUsed">0</span> 个音符的旋律</p>
+
+                <div class="preview-section">
+                    <button class="btn download-btn" id="downloadBtn">
+                        📥 下载 MIDI 文件
+                    </button>
+                    <br><br>
+                    <audio id="audioPlayer" controls></audio>
+                </div>
+
+                <div class="info-box">
+                    <h4>🎵 关于生成的音乐</h4>
+                    <p>生成的 MIDI 文件包含完整的音符序列，可以使用任何支持 MIDI 格式的播放器打开。</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>MathSymphony v1.0.0 - 探索数学与音乐的跨领域联系</p>
+        </footer>
+    </div>
+
+    <script>
+        const form = document.getElementById('melodyForm');
+        const generateBtn = document.getElementById('generateBtn');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const errorMessage = document.getElementById('errorMessage');
+        const resultSection = document.getElementById('resultSection');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const audioPlayer = document.getElementById('audioPlayer');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorMessage.classList.remove('active');
+            resultSection.classList.remove('active');
+
+            const data = {
+                constant: document.getElementById('constant').value,
+                digits: parseInt(document.getElementById('digits').value),
+                algorithm: document.getElementById('algorithm').value,
+                tempo: parseInt(document.getElementById('tempo').value)
+            };
+
+            // 验证输入
+            if (data.digits < 1 || data.digits > 500) {
+                showError('数字位数必须在 1-500 范围内');
+                return;
+            }
+
+            loadingSpinner.style.display = 'block';
+            generateBtn.disabled = true;
+
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                loadingSpinner.style.display = 'none';
+                generateBtn.disabled = false;
+
+                if (result.error) {
+                    showError(result.error);
+                    return;
+                }
+
+                // 显示结果
+                document.getElementById('digitsUsed').textContent = result.digits_used;
+                resultSection.classList.add('active');
+
+                // 设置下载链接
+                downloadBtn.onclick = () => {
+                    window.location.href = `/preview/${result.filename}`;
+                };
+
+                // 设置音频播放器（使用 /play 路由进行在线播放）
+                audioPlayer.src = `/play/${result.filename}`;
+                audioPlayer.style.display = 'block';
+
+                // 自动开始播放
+                audioPlayer.play().catch(function(autoplayError) {
+                    console.log('自动播放被阻止，请用户手动点击播放');
+                });
+
+            } catch (err) {
+                loadingSpinner.style.display = 'none';
+                generateBtn.disabled = false;
+                showError('生成失败: ' + err.message);
+            }
+        });
+
+        function showError(message) {
+            document.getElementById('errorText').textContent = message;
+            errorMessage.classList.add('active');
+        }
+
+        // 加载时获取常数和算法信息
+        fetch('/api/constants')
+            .then(r => r.json())
+            .then(data => console.log('Constants:', data));
+    </script>
+</body>
+</html>
