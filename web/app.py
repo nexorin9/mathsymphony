@@ -10,7 +10,7 @@ import sys
 import tempfile
 from flask import Flask, render_template, request, jsonify, send_file
 
-# 添加 src 目录到 Python 路径
+# 添加 src 目录到 Python 路径（使用绝对导入）
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
 from constants import CONSTANTS_MAP

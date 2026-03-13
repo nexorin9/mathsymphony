@@ -267,7 +267,7 @@ def create_constant_sequence(
     Returns:
         list: Note 对象列表
     """
-    from mapper import linear_mapping, modulo_mapping, segmented_mapping
+    from .mapper import linear_mapping, modulo_mapping, segmented_mapping
 
     algorithms = {
         'linear': linear_mapping,
